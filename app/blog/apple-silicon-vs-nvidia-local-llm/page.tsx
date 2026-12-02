@@ -11,7 +11,7 @@ export default function PostHardware() {
   return (
     <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12 prose-content">
       <p className="text-sm font-medium text-brand-dark dark:text-brand-light tracking-wide uppercase mb-2">
-        Hardware · 12 min · May 14, 2026
+        Hardware · 12 min · May 14, 2026 · Updated December 2, 2026
       </p>
       <h1 className="text-4xl font-bold tracking-tight">
         Apple Silicon or NVIDIA for local LLMs in 2026
@@ -20,7 +20,7 @@ export default function PostHardware() {
       <aside className="mt-5 rounded-md border border-brand/30 bg-brand/5 p-4 text-sm leading-relaxed">
         <strong className="text-slate-900 dark:text-slate-100">In plain English:</strong>{" "}
         two main types of hardware run AI well today. Mac computers with
-        Apple Silicon (the M1, M2, M3, M4 chips) and Windows or Linux
+        Apple Silicon and Windows or Linux
         machines with an NVIDIA graphics card. They have very different
         strengths. This post helps you pick.
       </aside>
@@ -36,14 +36,14 @@ export default function PostHardware() {
 
       <h2>The single fact that explains most of the difference</h2>
       <p>
-        Apple Silicon ships with unified memory. The CPU, the GPU and the
-        neural engine share one physical pool of RAM, addressable by all of
-        them without copying. An M3 Ultra Mac Studio with 192 GB of unified
-        memory can load a 70B model at Q5_K_M, with comfortable context, and
-        run inference on it natively on the GPU. The same model on an NVIDIA
-        setup requires a card with at least 48 GB of dedicated VRAM (or two
-        cards working together), which means an RTX A6000, two RTX 4090s in
-        tensor parallel, or a datacenter card like the H100.
+        Apple Silicon shares a physical pool of memory across the CPU and GPU.
+        That can give the GPU more room for model weights than a single consumer
+        graphics card, but macOS and other apps use some of that same memory. On
+        an NVIDIA desktop the equivalent budget is dedicated VRAM. A 70B model
+        already needs about 35 GB for its parameters at a theoretical four bits
+        each, before quantization metadata, the context cache or the inference
+        engine. Two cards can share the workload if the software supports it,
+        but their memory does not automatically act as one pool.
       </p>
       <p>
         This single architectural choice changes the economics. For people
@@ -85,47 +85,49 @@ export default function PostHardware() {
 
       <h2>What Apple Silicon does better, and why it matters</h2>
       <p>
-        The first thing is memory headroom. A 64 GB M3 Pro is roughly the
-        same money as a single RTX 4090, and it can load and run models that
-        the 4090 simply cannot fit. A 32B model at Q5_K_M fits comfortably
-        on the Mac and does not fit on the NVIDIA card without aggressive
-        quantization. For users who care more about capability than speed,
-        this is the headline.
+        The first thing is memory headroom. On the used market, check the exact
+        chip: the <a href="https://support.apple.com/en-us/117736">M3 Pro MacBook Pro</a> tops out at 36 GB. Apple offered
+        64 GB on the M3 Max with a 40-core GPU, not on the M3 Pro. A 64 GB Mac
+        and a 24 GB RTX 4090 open up different model and context combinations.
+        That comparison is about memory, not about equivalent speed or price.
       </p>
       <p>
-        The second is silence and power draw. A Mac Studio under sustained
-        inference load draws around 100 watts and is essentially silent. The
-        equivalent NVIDIA workstation draws 400 to 600 watts and sounds like
-        a small server rack. For people working in the same room as their
-        AI hardware, this difference is not aesthetic; it changes whether
-        you keep the machine running all day.
+        The second is noise and power. If the machine sits next to your desk and
+        runs all day, compare wall power and fan noise under the workload you
+        actually plan to run. The GPU alone, a complete workstation and a Mac
+        Studio are different measurements.
       </p>
       <p>
-        The third is portability. An M3 Max MacBook Pro with 64 GB of
-        unified memory runs the same models as a desktop tower would. A
-        laptop with an external NVIDIA GPU is theoretically possible but in
-        practice fragile, slow over Thunderbolt, and limited to whatever
-        VRAM the eGPU has.
+        The third is portability. A MacBook Pro can carry its full unified-memory
+        configuration with you. If you compare it with an NVIDIA laptop, check
+        the laptop GPU&apos;s VRAM and power limit rather than assuming it matches
+        the desktop card of the same name.
       </p>
 
       <h2>The price-per-capability map</h2>
       <p>
-        At consumer-grade prices in May 2026, the rough landscape looks like
-        this. A 16 GB Mac mini sits at the entry point: handles 7B and 8B
-        models comfortably, struggles with anything bigger. A 32 GB MacBook
-        Pro M3 Pro covers 14B to 32B models cleanly, which is where most
-        useful work happens. A 64 GB Mac Studio or MacBook Pro M3 Max
-        handles the full 70B class with room for context. A 128 GB or 192 GB
-        Mac Studio M3 Ultra is in &ldquo;running anything open weight has
-        produced&rdquo; territory.
+        If you need a laptop, start with memory and then compare configurations.
+        Apple Italy&apos;s <a href="https://www.apple.com/it/shop/buy-mac/macbook-pro">current store</a> lists the 14-inch M6 alongside
+        M5 Pro and M5 Max models. The older base M5 is a separate configuration
+        to check if you are shopping refurbished or at a third-party retailer.
+        A 32 GB M6 is one configuration to check for
+        smaller quantized models. If you need longer context or heavier models,
+        compare a 48 GB M5 Pro, a 64 GB M5 Pro with a 20-core GPU or an M5 Max
+        with up to 128 GB on the 40-core GPU version
+        (<a href="https://www.apple.com/it/macbook-pro/liquid-retina-xdr-display/specs/">Apple specifications</a>). On a desk,
+        <a href="https://www.apple.com/it/mac-studio/specs/">Mac Studio</a> reaches 128 GB with M5 Max or 512 GB with
+        M5 Ultra in their highest-memory configurations. These are capacity
+        examples, not promises that a particular model will run at a useful
+        speed. Use the store for a current quote on the exact build.
       </p>
       <p>
-        On the NVIDIA side, an RTX 4060 Ti with 16 GB handles 7B and 8B
-        models at very high speed. An RTX 4090 with 24 GB takes you to 14B
-        comfortably, 32B at lower precision. The RTX 5090 with 32 GB
-        (released late 2025) covers 32B at Q5 cleanly. Above that, you are
-        in workstation-card territory: RTX A6000 (48 GB) or paired-card
-        setups for serious 70B work.
+        On the NVIDIA side, an RTX 4060 Ti with 16 GB can run many quantized
+        7B and 8B models. An RTX 4090 has 24 GB of VRAM and the 32 GB RTX 5090
+        <a href="https://www.nvidia.com/en-eu/geforce/news/rtx-5090-5080-out-now/">went on sale on January 30, 2025</a>. The extra 8 GB can leave
+        more room for the same model&apos;s context or allow a less compressed
+        checkpoint. For larger models, compare workstation cards or a tested
+        multi-GPU setup. Do not treat installed VRAM as the size of the largest
+        model file the card can run.
       </p>
 
       <h2>The workloads that decide the question</h2>
@@ -136,11 +138,11 @@ export default function PostHardware() {
         raw speed and ecosystem maturity for NVIDIA.
       </p>
       <p>
-        <strong>Heavy RAG and long-context document work.</strong> Apple
-        Silicon&apos;s unified memory shines because the KV cache for long
-        contexts can grow without forcing you to a smaller model. An NVIDIA
-        equivalent requires a workstation card or quantized KV cache
-        tricks.
+        <strong>Heavy RAG and long-context document work.</strong> More available
+        memory can help with the KV cache, which stores information from previous
+        tokens. Measure with the context length, cache precision and concurrency
+        you intend to use. A model that loads at a short context can still run
+        out of memory with long documents or several simultaneous requests.
       </p>
       <p>
         <strong>Multi-user serving.</strong> NVIDIA, almost always. vLLM is
@@ -162,64 +164,40 @@ export default function PostHardware() {
         axis without external power.
       </p>
 
-      <h2>The Gemma 4 case for Apple Silicon specifically</h2>
+      <h2>Gemma 4: weights are only the first line of the budget</h2>
       <p>
-        One model family deserves its own paragraph here because it has been
-        engineered with Apple Silicon in mind. Gemma 4, released by Google
-        DeepMind in early 2026, ships in 2B, 9B and 27B variants with 128k
-        context and native MLX support out of the box. The 2B fits on an
-        iPhone-class device with battery to spare; the 9B runs comfortably
-        on a 16 GB MacBook Air at conversational speeds; the 27B becomes a
-        plausible everyday workstation model on a 32 GB Mac with room left
-        over for the KV cache at long contexts.
+        Google&apos;s <a href="https://gemma.ai/models/gemma-4/">Gemma 4 documentation</a> lists E2B and E4B at
+        128K context, and 12B, 26B A4B and 31B at 256K. In 26B A4B, the
+        roughly 4B active parameters per token describe compute, not a 4B-sized
+        checkpoint: the other experts still have to be available.
       </p>
       <p>
-        The point is not that Gemma 4 is the strongest open weight model
-        by raw benchmark numbers. It is not. DeepSeek V4 and Qwen 3.5
-        outperform it on most evaluations. The point is that Gemma 4 is
-        the model family that most consistently benefits from the
-        unified-memory architecture and the MLX toolchain, and the one
-        whose release cadence tracks Apple&apos;s most closely. For
-        someone buying a Mac specifically to run local AI, the Gemma 4
-        9B and 27B are the strongest argument for that choice. They are
-        also a useful baseline for spotting when a model has been ported
-        well to Apple Silicon versus when it has been quantized but not
-        optimized.
+        At 4 bits (Q4_0), Google estimates about 14.4 GB to load the 26B A4B
+        weights and 17.5 GB for 31B. Neither estimate includes the KV cache or runtime
+        overhead. A 24 GB GPU or a 32 GB Mac may run one of these at a
+        moderate context; the advertised 256K window does not mean either machine
+        can use that full window. Check a compatible build and start with your
+        actual document lengths. The <Link href="/picker">RunLocal picker</Link>
+        is a starting point for comparing your options.
       </p>
 
-      <h2>The case for not picking yet</h2>
+      <h2>One more option: AMD</h2>
       <p>
-        Two trends to watch in the second half of 2026. AMD&apos;s ROCm
-        ecosystem has caught up enough that the Radeon RX 7900 XTX with 24
-        GB of VRAM is a real option for people who want NVIDIA-style
-        throughput without the price tag. ROCm support in vLLM and llama.cpp
-        is mature; the software gap has mostly closed. Worth a hard look
-        before buying.
-      </p>
-      <p>
-        The other is Apple&apos;s next-generation Silicon, expected later
-        this year. The M4 series adds a wider memory bus and a more capable
-        neural engine. If unified-memory inference is your use case, the M4
-        Pro and Max chips will materially change the calculation. Anyone
-        planning a Mac purchase for AI work should wait for the M4
-        announcement before committing.
+        AMD is another option: a Radeon RX 7900 XTX has 24 GB of VRAM. Before
+        buying, check the support matrix for the card, your operating system and
+        the specific runtime and model format. A GPU being supported in one
+        configuration tells you little about a different backend.
       </p>
 
       <h2>A defensible default</h2>
       <p>
-        If you are buying today and you want one recommendation: a 64 GB
-        MacBook Pro M3 Pro for personal use, or a single RTX 4090 in a
-        well-cooled desktop if you are serving a small team. Both are at
-        the sweet spot where capability, ecosystem maturity and price
-        intersect.
-      </p>
-      <p>
-        If you are not buying today and can wait three months, wait. The
-        platforms are evolving fast enough that the M4 generation and the
-        next ROCm releases will move the answer. The wrong purchase in
-        2026 is not a disaster, because both platforms hold their value
-        well in the second-hand market and the software runs everywhere
-        eventually. But if you can wait, do.
+        For personal use, choose a model and context you actually need before
+        choosing the machine. If they fit comfortably on a single NVIDIA GPU
+        and your tools already run on CUDA, that is the simpler starting point.
+        If you need a laptop or more memory than a single consumer card offers,
+        compare Macs at the memory tier that meets that requirement. If you
+        already own workable hardware, test your real prompts before paying for
+        a larger memory tier.
       </p>
     </article>
   );

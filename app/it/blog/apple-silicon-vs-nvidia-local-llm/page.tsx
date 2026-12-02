@@ -18,7 +18,7 @@ export default function PostHardwareIt() {
   return (
     <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12 prose-content">
       <p className="text-sm font-medium text-brand-dark dark:text-brand-light tracking-wide uppercase mb-2">
-        Hardware · 12 min · 14 maggio 2026
+        Hardware · 12 min · 14 maggio 2026 · Aggiornato il 2 dicembre 2026
       </p>
       <h1 className="text-4xl font-bold tracking-tight">
         Apple Silicon o NVIDIA per gli LLM locali nel 2026
@@ -27,7 +27,7 @@ export default function PostHardwareIt() {
       <aside className="mt-5 rounded-md border border-brand/30 bg-brand/5 p-4 text-sm leading-relaxed">
         <strong className="text-slate-900 dark:text-slate-100">In parole semplici:</strong>{" "}
         oggi due tipi di hardware fanno girare bene l’AI. I computer Mac
-        con Apple Silicon (i chip M1, M2, M3, M4) e le macchine Windows o
+        con Apple Silicon e le macchine Windows o
         Linux con una scheda grafica NVIDIA. Hanno punti di forza molto
         diversi. Questo articolo ti aiuta a scegliere.
       </aside>
@@ -43,15 +43,14 @@ export default function PostHardwareIt() {
 
       <h2>Il singolo fatto che spiega gran parte della differenza</h2>
       <p>
-        Apple Silicon arriva con la memoria unificata. La CPU, la GPU e il
-        neural engine condividono un unico pool fisico di RAM,
-        indirizzabile da tutti senza copie. Un Mac Studio M3 Ultra con 192
-        GB di memoria unificata può caricare un modello 70B a Q5_K_M, con
-        contesto comodo, ed eseguire l’inferenza nativamente sulla GPU. Lo
-        stesso modello su un sistema NVIDIA richiede una scheda con almeno
-        48 GB di VRAM dedicata (o due schede che lavorano insieme), il che
-        significa una RTX A6000, due RTX 4090 in tensor parallel, oppure
-        una scheda da datacenter come la H100.
+        Su Apple Silicon CPU e GPU condividono la stessa memoria. Questo può
+        lasciare alla GPU più spazio per i pesi di quanto ne offra una singola
+        scheda consumer, ma anche macOS e le altre applicazioni usano quella
+        memoria. Su un desktop NVIDIA il margine è dato dalla VRAM dedicata.
+        Per un 70B, quattro bit teorici per parametro fanno già circa 35 GB,
+        prima dei metadati di quantizzazione, della cache del contesto e del
+        motore di inferenza. Due schede possono spartirsi il lavoro se il
+        software lo prevede, ma le loro memorie non si sommano automaticamente.
       </p>
       <p>
         Questa singola scelta architetturale cambia l’economia. Per chi
@@ -95,48 +94,52 @@ export default function PostHardwareIt() {
 
       <h2>Cosa Apple Silicon fa meglio, e perché conta</h2>
       <p>
-        La prima cosa è il margine di memoria. Un M3 Pro da 64 GB costa
-        all’incirca quanto una singola RTX 4090, e può caricare ed eseguire
-        modelli che sulla 4090 semplicemente non entrano. Un modello 32B a
-        Q5_K_M sta comodo sul Mac e sulla scheda NVIDIA non ci sta senza
-        una quantizzazione aggressiva. Per gli utenti a cui interessa più
-        la capacità della velocità, questo è il punto centrale.
+        La prima cosa è il margine di memoria. Se guardi l’usato, controlla il
+        chip esatto: il <a href="https://support.apple.com/it-it/117736">MacBook Pro con M3 Pro</a> arriva a 36 GB.
+        I 64 GB erano un’opzione dell’M3 Max con GPU a 40 core, non dell’M3 Pro.
+        Un Mac da 64 GB e una RTX 4090 da 24 GB permettono combinazioni diverse
+        di modello e contesto. Da questo confronto non puoi ricavare né la
+        velocità né il rapporto tra i prezzi.
       </p>
       <p>
-        La seconda è il silenzio e il consumo. Un Mac Studio sotto carico
-        di inferenza sostenuto assorbe circa 100 watt ed è in pratica
-        silenzioso. La workstation NVIDIA equivalente assorbe dai 400 ai
-        600 watt e suona come un piccolo rack. Per chi lavora nella stessa
-        stanza del proprio hardware AI, la differenza va oltre l’estetica;
-        decide se la macchina resta accesa tutto il giorno.
+        Il secondo punto è quanto consuma la macchina e quanto rumore fa. Se
+        resta accesa tutto il giorno accanto alla scrivania, confronta i consumi
+        alla presa e la rumorosità con il carico che ti interessa. I watt della
+        sola scheda grafica, quelli di una workstation intera e quelli di un
+        Mac Studio non sono la stessa misura.
       </p>
       <p>
-        La terza è la portabilità. Un MacBook Pro M3 Max con 64 GB di
-        memoria unificata esegue gli stessi modelli di un tower da
-        scrivania. Un portatile con una GPU NVIDIA esterna è teoricamente
-        possibile ma in pratica fragile, lento via Thunderbolt e limitato
-        alla VRAM che ha l’eGPU.
+        Il terzo punto è la portabilità. Un MacBook Pro si porta dietro tutta
+        la sua memoria unificata. Se lo confronti con un portatile NVIDIA,
+        verifica la VRAM e il limite di potenza della GPU mobile: lo stesso
+        nome non implica le prestazioni della scheda desktop.
       </p>
 
       <h2>La mappa prezzo-per-capacità</h2>
       <p>
-        Ai prezzi consumer di maggio 2026, il panorama approssimativo è
-        questo. Un Mac mini da 16 GB sta al punto di ingresso: gestisce
-        comodamente modelli 7B e 8B, fatica con qualsiasi cosa più grande.
-        Un MacBook Pro M3 Pro da 32 GB copre pulitamente i modelli dal 14B
-        al 32B, che è dove avviene la maggior parte del lavoro utile. Un
-        Mac Studio o MacBook Pro M3 Max da 64 GB gestisce l’intera classe
-        70B con spazio per il contesto. Un Mac Studio M3 Ultra da 128 o 192
-        GB è nel territorio del “esegue qualsiasi cosa l’open weight abbia
-        prodotto”.
+        Se ti serve un portatile, parti dalla memoria e poi guarda la
+        configurazione. Lo <a href="https://www.apple.com/it/shop/buy-mac/macbook-pro">store Apple Italia</a> affianca il MacBook Pro
+        14″ con M6 ai modelli M5 Pro e M5 Max. Il precedente M5 base è
+        un’altra configurazione: tienila distinta se confronti il ricondizionato
+        o le offerte dei rivenditori. Un M6 da 32 GB è un punto di partenza da verificare per i modelli quantizzati più piccoli. Per
+        modelli più pesanti o contesti più lunghi, confronta un M5 Pro da
+        48 GB, la variante da 64 GB con GPU a 20 core oppure un M5 Max che
+        arriva a 128 GB nella versione con GPU a 40 core
+        (<a href="https://www.apple.com/it/macbook-pro/liquid-retina-xdr-display/specs/">specifiche Apple</a>). Sulla scrivania,
+        <a href="https://www.apple.com/it/mac-studio/specs/">Mac Studio</a> arriva a 128 GB con M5 Max e a 512 GB con
+        M5 Ultra nelle configurazioni di memoria più alte. Sono esempi di
+        capacità, non garanzie di velocità per un modello specifico. Per il
+        prezzo, verifica nello store la configurazione esatta.
       </p>
       <p>
-        Sul versante NVIDIA, una RTX 4060 Ti con 16 GB gestisce modelli 7B
-        e 8B ad altissima velocità. Una RTX 4090 con 24 GB ti porta al 14B
-        comodamente, al 32B a precisione ridotta. La RTX 5090 con 32 GB
-        (uscita a fine 2025) copre pulitamente il 32B a Q5. Sopra, sei nel
-        territorio delle schede da workstation: RTX A6000 (48 GB) o
-        configurazioni a schede accoppiate per il lavoro serio sui 70B.
+        Sul versante NVIDIA, una RTX 4060 Ti da 16 GB può eseguire molti
+        modelli quantizzati da 7B e 8B. La RTX 4090 ha 24 GB di VRAM e la
+        RTX 5090 da 32 GB <a href="https://www.nvidia.com/en-eu/geforce/news/rtx-5090-5080-out-now/">è in vendita dal 30 gennaio 2025</a>. Quegli
+        8 GB in più possono lasciare più spazio al contesto dello stesso
+        modello oppure a pesi meno compressi. Per modelli più grandi, valuta
+        una scheda da workstation o una configurazione multi-GPU già testata.
+        La VRAM nominale non coincide con la dimensione massima del file
+        che puoi caricare.
       </p>
 
       <h2>I carichi di lavoro che decidono la questione</h2>
@@ -149,10 +152,11 @@ export default function PostHardwareIt() {
       </p>
       <p>
         <strong>RAG pesante e lavoro su documenti a contesto lungo.</strong>{" "}
-        La memoria unificata di Apple Silicon brilla perché la KV cache dei
-        contesti lunghi può crescere senza costringerti a un modello più
-        piccolo. L’equivalente NVIDIA richiede una scheda da workstation o
-        trucchi di KV cache quantizzata.
+        Più memoria disponibile può dare spazio alla KV cache, che conserva
+        informazioni sui token precedenti. Prova con la lunghezza di contesto,
+        la precisione della cache e il numero di richieste simultanee che
+        prevedi davvero. Un modello che si carica con contesto breve può
+        esaurire la memoria con documenti più lunghi o più richieste insieme.
       </p>
       <p>
         <strong>Serving multi-utente.</strong> NVIDIA, quasi sempre. vLLM è
@@ -174,65 +178,43 @@ export default function PostHardwareIt() {
         compete su questo asse senza alimentazione esterna.
       </p>
 
-      <h2>Il caso Gemma 4, specifico per Apple Silicon</h2>
+      <h2>Gemma 4: i pesi sono solo la prima voce di memoria</h2>
       <p>
-        Una famiglia di modelli merita qui un paragrafo a parte, perché è
-        stata progettata pensando ad Apple Silicon. Gemma 4, rilasciata da
-        Google DeepMind a inizio 2026, arriva nelle varianti 2B, 9B e 27B
-        con 128k di contesto e supporto MLX nativo fin dal primo giorno. Il
-        2B sta su un dispositivo di classe iPhone con batteria d’avanzo; il
-        9B gira comodamente su un MacBook Air da 16 GB a velocità di
-        conversazione; il 27B diventa un plausibile modello da workstation
-        per l’uso quotidiano su un Mac da 32 GB, con spazio residuo per la
-        KV cache a contesti lunghi.
+        La <a href="https://gemma.ai/models/gemma-4/">documentazione di Google su Gemma 4</a> indica E2B ed E4B
+        con contesto da 128K, e 12B, 26B A4B e 31B con contesto da 256K. Nel
+        26B A4B, i circa 4 miliardi di parametri attivi per token indicano il
+        lavoro di calcolo: non significano che basti la memoria per un 4B,
+        perché anche i pesi degli altri esperti devono essere disponibili.
       </p>
       <p>
-        Il punto qui non riguarda la forza bruta di Gemma 4 nei benchmark:
-        DeepSeek V4 e Qwen 3.5 la superano sulla maggior parte delle
-        valutazioni. Il punto è che Gemma 4 è la famiglia di modelli che
-        beneficia più costantemente dell’architettura a memoria unificata e
-        della toolchain MLX, e quella la cui cadenza di rilascio segue più
-        da vicino quella di Apple. Per chi compra un Mac apposta per l’AI
-        locale, i Gemma 4 9B e 27B sono l’argomento più forte a favore di
-        quella scelta. Sono anche una baseline utile per capire quando un
-        modello è stato portato bene su Apple Silicon e quando è stato solo
-        quantizzato ma non ottimizzato.
+        A 4 bit (Q4_0), Google stima circa 14,4 GB per caricare i pesi del
+        26B A4B e 17,5 GB per quelli del 31B. Sono esclusi la KV cache e il
+        motore di inferenza.
+        Una GPU da 24 GB o un Mac da 32 GB possono farne girare uno con
+        un contesto moderato; il limite dichiarato di 256K non garantisce di
+        poterlo sfruttare per intero. Cerca una versione compatibile con il
+        tuo motore di inferenza e parti dalla lunghezza dei documenti che
+        usi davvero. Il <Link href="/it/picker">selettore di RunLocal</Link>
+        è un punto di partenza per il confronto.
       </p>
 
-      <h2>Le ragioni per non scegliere ancora</h2>
+      <h2>Un’altra opzione: AMD</h2>
       <p>
-        Due tendenze da osservare nella seconda metà del 2026. L’ecosistema
-        ROCm di AMD ha recuperato abbastanza che la Radeon RX 7900 XTX con
-        24 GB di VRAM è un’opzione reale per chi vuole un throughput in
-        stile NVIDIA senza il relativo prezzo. Il supporto ROCm in vLLM e
-        llama.cpp è maturo; il divario software si è in gran parte chiuso.
-        Merita uno sguardo serio prima di comprare.
-      </p>
-      <p>
-        L’altra è la prossima generazione di Silicon di Apple, attesa entro
-        fine anno. La serie M4 aggiunge un bus di memoria più largo e un
-        neural engine più capace. Se l’inferenza a memoria unificata è il
-        tuo caso d’uso, i chip M4 Pro e Max cambieranno materialmente il
-        calcolo. Chiunque stia pianificando l’acquisto di un Mac per
-        lavorare con l’AI dovrebbe aspettare l’annuncio degli M4 prima di
-        impegnarsi.
+        C’è anche AMD: una Radeon RX 7900 XTX ha 24 GB di VRAM. Prima di
+        comprare, verifica che siano supportati insieme scheda, sistema operativo,
+        motore di inferenza e formato del modello. Il fatto che la scheda
+        funzioni con un backend non garantisce che funzioni con un altro.
       </p>
 
-      <h2>Un default difendibile</h2>
+      <h2>Da dove partire</h2>
       <p>
-        Se compri oggi e vuoi una sola raccomandazione: un MacBook Pro M3
-        Pro da 64 GB per uso personale, oppure una singola RTX 4090 in un
-        desktop ben raffreddato se servi un piccolo team. Entrambi stanno
-        nel punto in cui capacità, maturità dell’ecosistema e prezzo si
-        incrociano.
-      </p>
-      <p>
-        Se puoi rimandare l’acquisto di tre mesi, rimandalo. Le piattaforme
-        evolvono abbastanza in fretta che la generazione M4 e le prossime
-        release di ROCm sposteranno la risposta. L’acquisto sbagliato nel
-        2026 non è un disastro, perché entrambe le piattaforme tengono bene
-        il valore sull’usato e il software prima o poi gira ovunque. Ma se
-        puoi aspettare, aspetta.
+        Se compri per uso personale, scegli prima il modello e il contesto
+        che ti servono. Se entrano con margine in una singola scheda NVIDIA e
+        i tuoi strumenti usano già CUDA, quello è il punto di partenza più
+        semplice. Se ti serve un portatile o più memoria di quanta ne offra
+        una singola scheda consumer, confronta i Mac con la capacità adatta.
+        Se hai già una macchina utilizzabile, prova i tuoi prompt reali
+        prima di pagare per più memoria.
       </p>
     </article>
   );

@@ -5,6 +5,15 @@ import type { PostMeta } from "./posts";
 // metadata already set in each app/it/blog/<slug>/page.tsx.
 export const postsIt: PostMeta[] = [
   {
+    slug: "amazon-ergo-cost-benchmarks-hardware",
+    title: "Amazon Ergo: quanto costa, come va nei benchmark e perché non gira sul tuo PC",
+    subtitle:
+      "Il nuovo modello a pesi aperti di Amazon attiva 55 miliardi di parametri per token, ma il download più piccolo pesa 626 GB. Su Bedrock, invece, una prova può costare pochi centesimi. Sono due modi molto diversi di usare lo stesso modello.",
+    date: "2026-12-02",
+    readingTime: "6 min",
+    tags: ["Amazon", "Hardware", "Analisi"]
+  },
+  {
     slug: "deepseek-v4-1-flash-the-lab-quant",
     title: "Il DeepSeek V4.1 Flash più scaricato l’ha fatto un laboratorio universitario",
     subtitle:
