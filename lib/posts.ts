@@ -9,6 +9,15 @@ export type PostMeta = {
 
 export const posts: PostMeta[] = [
   {
+    slug: "amazon-ergo-cost-benchmarks-hardware",
+    title: "Amazon Ergo: what it costs, how it benchmarks, and why it won’t run on your PC",
+    subtitle:
+      "Amazon’s new open-weight model activates 55 billion parameters per token, but the smallest official download is 626 GB. Trying it on Bedrock can cost a few cents. Those are two very different ways to use the same model.",
+    date: "2026-12-02",
+    readingTime: "6 min",
+    tags: ["Amazon", "Hardware", "Analysis"]
+  },
+  {
     slug: "deepseek-v4-1-flash-the-lab-quant",
     title: "The most downloaded DeepSeek V4.1 Flash was made by a university lab",
     subtitle:
