@@ -9,6 +9,15 @@ export type PostMeta = {
 
 export const posts: PostMeta[] = [
   {
+    slug: "qwen4-35b-weights-that-stay-on-disk",
+    title: "Qwen4-35B-A3B leaves a third of its weights on the disk",
+    subtitle:
+      "The first open model of the Qwen4 series ships a 20-billion-parameter n-gram table that llama.cpp reads from storage instead of memory. That makes the download much bigger than the memory you need, and it changes how to size the hardware.",
+    date: "2026-12-07",
+    readingTime: "7 min",
+    tags: ["Qwen", "Hardware", "Analysis"]
+  },
+  {
     slug: "amazon-ergo-cost-benchmarks-hardware",
     title: "Amazon Ergo: what it costs, how it benchmarks, and why it won’t run on your PC",
     subtitle:

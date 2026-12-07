@@ -5,6 +5,15 @@ import type { PostMeta } from "./posts";
 // metadata already set in each app/it/blog/<slug>/page.tsx.
 export const postsIt: PostMeta[] = [
   {
+    slug: "qwen4-35b-weights-that-stay-on-disk",
+    title: "Qwen4-35B-A3B lascia un terzo dei suoi pesi sul disco",
+    subtitle:
+      "Il primo modello aperto della serie Qwen4 si porta dietro una tabella di n-grammi da 20 miliardi di parametri che llama.cpp legge dal disco invece di caricarla in memoria. Il download pesa molto più della memoria che serve, e cambia il modo di scegliere l’hardware.",
+    date: "2026-12-07",
+    readingTime: "7 min",
+    tags: ["Qwen", "Hardware", "Analisi"]
+  },
+  {
     slug: "amazon-ergo-cost-benchmarks-hardware",
     title: "Amazon Ergo: quanto costa, come va nei benchmark e perché non gira sul tuo PC",
     subtitle:
