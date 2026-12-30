@@ -173,11 +173,10 @@ export default function PostDecember24GBIt() {
         maggior parte degli usi, ma le aziende con più di un miliardo di
         dollari di fatturato annuo e chi offre il modello come API devono
         fare un accordo a parte. llama.cpp lo supporta dalla build b13445,
-        Ollama dalla 0.40.25. Il nostro picker per ora calcola la memoria
-        guardando solo la GPU, e quindi a chi ha una scheda da 24 GB non lo
-        propone; la nota nel catalogo spiega la strada della RAM, e
-        insegnare al picker a tenere conto degli esperti scaricati è fra le
-        cose da fare.
+        Ollama dalla 0.40.25. Se accanto alla VRAM indichi anche la RAM di
+        sistema, il nostro <Link href="/it/picker">picker</Link> adesso
+        tiene conto di questa strada, e a chi ha una scheda da 24 GB e 64 GB
+        di RAM propone Nano fra i modelli più grandi.
       </p>
 
       <h2>Velvet2, il modello italiano che per ora vuole un server</h2>

@@ -72,8 +72,13 @@ export default function PickerPageIt() {
           sottraendo un piccolo overhead di sistema, poi richiede che il
           modello scelto ci stia con un margine di sicurezza del 15%. Tutto
           ciò che non ci sta finisce nella lista degli esclusi sotto i
-          risultati, con la ragione scritta per esteso. La classifica che
-          segue pesa soprattutto l&apos;adeguatezza al caso d&apos;uso, poi la
+          risultati, con la ragione scritta per esteso. Con una GPU dedicata
+          c&apos;è un&apos;eccezione: un modello mixture-of-experts troppo
+          grande per la scheda può tenere gli esperti nella RAM di sistema,
+          a patto che il file ci stia per intero lasciando liberi quattro
+          gigabyte. Questi risultati hanno un elenco a parte, e la velocità
+          stimata scende di un gradino. La classifica che segue pesa
+          soprattutto l&apos;adeguatezza al caso d&apos;uso, poi la
           qualità della quantizzazione scelta, poi la freschezza del rilascio.
         </p>
         <p className="text-slate-700 dark:text-slate-300">

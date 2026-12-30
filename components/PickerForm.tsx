@@ -62,7 +62,7 @@ export default function PickerForm() {
     licenseFilter
   }), [platform, gpuVram, systemRam, unifiedMemory, useCase, licenseFilter]);
 
-  const { available, recommendations, excluded } = useMemo(
+  const { available, recommendations, offloaded, excluded } = useMemo(
     () => recommend(spec, 6),
     [spec]
   );
@@ -153,7 +153,7 @@ export default function PickerForm() {
           </div>
         )}
 
-        {platform === "cpu-only" && (
+        {platform !== "apple-silicon" && (
           <div>
             <label
               htmlFor="ram"
@@ -172,10 +172,11 @@ export default function PickerForm() {
               className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm"
             />
             <p className="text-xs text-slate-500 mt-1.5">
-              Running AI on CPU is slow but works. Expect to wait a few
-              seconds per sentence. On Windows, find your RAM in System
-              Settings → About. On Linux, run &quot;free -h&quot; in a
-              terminal.
+              {platform === "cpu-only"
+                ? "Running AI on CPU is slow but works. Expect to wait a few seconds per sentence."
+                : "Mixture-of-experts models too big for the GPU can keep part of their weights here."}{" "}
+              On Windows, find your RAM in System Settings → About. On Linux,
+              run &quot;free -h&quot; in a terminal.
             </p>
           </div>
         )}
@@ -233,7 +234,8 @@ export default function PickerForm() {
           <p>
             Computed from your specs minus a reasonable system overhead.
             Models that exceed this with a 15% safety margin are excluded
-            from the recommendations.
+            from the recommendations, unless they are mixture-of-experts
+            models that can keep their experts in your system RAM.
           </p>
         </div>
       </section>
@@ -245,7 +247,9 @@ export default function PickerForm() {
             <h2 className="text-2xl font-bold">Recommended models</h2>
             <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">
               {recommendations.length === 0
-                ? "No models fit your current memory budget. Increase memory or relax the license filter."
+                ? offloaded.length > 0
+                  ? "Nothing fits on the GPU alone, but the models below can use your system RAM."
+                  : "No models fit your current memory budget. Increase memory or relax the license filter."
                 : `${recommendations.length} options ranked by use-case fit and headroom.`}
             </p>
           </div>
@@ -260,6 +264,23 @@ export default function PickerForm() {
             />
           ))}
         </div>
+
+        {offloaded.length > 0 && (
+          <div className="mt-10">
+            <h2 className="text-2xl font-bold">Bigger models, with help from your RAM</h2>
+            <p className="text-slate-600 dark:text-slate-400 text-sm mt-1 mb-4">
+              These mixture-of-experts models are too big for your GPU, or fit
+              only in a low-quality build. They run with part of their weights
+              in system RAM, more slowly than a model that sits entirely on the
+              card.
+            </p>
+            <div className="space-y-4">
+              {offloaded.map((rec, idx) => (
+                <RecommendationCard key={rec.model.id} rec={rec} rank={idx + 1} />
+              ))}
+            </div>
+          </div>
+        )}
 
         {excluded.length > 0 && (
           <details className="mt-8 rounded-md border border-slate-200 dark:border-slate-800 p-4 text-sm">

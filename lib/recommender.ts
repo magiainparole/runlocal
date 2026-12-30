@@ -26,6 +26,8 @@ export type Recommendation = {
   quant: CatalogQuant;
   fitMemoryGb: number;
   availableMemoryGb: number;
+  /** Experts live in system RAM; fit and available memory then refer to RAM. */
+  offload: boolean;
   headroomGb: number;
   speedBucket: "fast" | "moderate" | "slow";
   score: number;
@@ -48,6 +50,16 @@ export function computeAvailableMemory(spec: HardwareSpec): number {
   }
 }
 
+function isDiscreteGpu(platform: Platform): boolean {
+  return platform === "nvidia-gpu" || platform === "amd-gpu" || platform === "intel-gpu";
+}
+
+// System RAM left for the experts of a MoE model, after the OS takes its share.
+const RAM_OVERHEAD_GB = 4;
+
+// Context and compute buffers that stay on the GPU even when experts do not.
+const OFFLOAD_VRAM_BUFFER_GB = 3;
+
 function activeParams(model: CatalogModel): number {
   if (!model.isMoE) return model.paramBillions;
   return model.activeParamBillions ?? model.paramBillions * 0.2;
@@ -55,8 +67,15 @@ function activeParams(model: CatalogModel): number {
 
 function predictSpeed(
   model: CatalogModel,
-  spec: HardwareSpec
+  spec: HardwareSpec,
+  offload: boolean
 ): Recommendation["speedBucket"] {
+  // Experts in system RAM cost about one step: Mistral 5 Nano, "fast" when
+  // fully on an NVIDIA card, is reported at ~39 tok/s on an RTX 3090 this way.
+  if (offload) {
+    return predictSpeed(model, spec, false) === "fast" ? "moderate" : "slow";
+  }
+
   const active = activeParams(model);
 
   switch (spec.platform) {
@@ -87,6 +106,28 @@ function pickQuant(model: CatalogModel, availableGb: number): CatalogQuant | nul
   return null;
 }
 
+const QUALITY_ORDER: CatalogQuant["qualityBucket"][] = ["low", "medium", "high", "near-fp16"];
+
+// A MoE model only reads a few experts per token, so on a discrete GPU the
+// experts can wait in system RAM while everything else stays in VRAM. The
+// whole file has to fit in RAM; the active parameters bound from above what
+// must stay on the GPU. Builds that need a fork are left out, since the fork
+// may not have llama.cpp's automatic placement.
+function pickOffloadQuant(model: CatalogModel, spec: HardwareSpec, vramGb: number): CatalogQuant | null {
+  if (!model.isMoE || !isDiscreteGpu(spec.platform)) return null;
+  const ramGb = spec.systemRamGb - RAM_OVERHEAD_GB;
+  const activeShare = activeParams(model) / model.paramBillions;
+  const sorted = [...model.quants].sort((a, b) => b.memoryGb - a.memoryGb);
+  return (
+    sorted.find(
+      (q) =>
+        !q.forkRepo &&
+        q.memoryGb <= ramGb &&
+        q.memoryGb * activeShare + OFFLOAD_VRAM_BUFFER_GB <= vramGb
+    ) ?? null
+  );
+}
+
 function scoreRecommendation(
   model: CatalogModel,
   quant: CatalogQuant,
@@ -110,7 +151,7 @@ function passesLicenseFilter(model: CatalogModel, filter: LicenseFilter): boolea
   return filter !== "permissive-only" || model.license.tier === "permissive";
 }
 
-function buildOllamaCommand(model: CatalogModel): string {
+function buildOllamaCommand(model: CatalogModel, offload: boolean): string {
   if (!model.ollamaTag) {
     return "# No verified Ollama tag in the RunLocal catalog yet; check ollama.com/library or the model card.";
   }
@@ -119,10 +160,13 @@ function buildOllamaCommand(model: CatalogModel): string {
   // some cases could not exist, like glm-4.7-flash:latest-q8_0. Ollama's own
   // default for a tag is usually a 4-bit build; when you want a specific
   // quantization, the llama.cpp command below names the exact file.
-  return `ollama run ${model.ollamaTag}`;
+  const run = `ollama run ${model.ollamaTag}`;
+  return offload
+    ? `# Too big for the GPU alone: Ollama will spill into system RAM.\n# llama.cpp gives you more control over what stays on the card.\n${run}`
+    : run;
 }
 
-function buildLlamaCppCommand(model: CatalogModel, quant: CatalogQuant): string {
+function buildLlamaCppCommand(model: CatalogModel, quant: CatalogQuant, offload: boolean): string {
   if (!model.hfPath) {
     return "# No verified GGUF source in the RunLocal catalog yet; open the official model card and choose a current GGUF quantization.";
   }
@@ -166,22 +210,36 @@ function buildLlamaCppCommand(model: CatalogModel, quant: CatalogQuant): string 
       ]
     : [];
 
+  // With --n-gpu-layers left out, llama.cpp's --fit (on by default) fills the
+  // GPU and keeps the experts that do not fit in system RAM. Forcing 999 here
+  // would switch that off and run out of VRAM.
+  const placement = offload ? [] : [`  --n-gpu-layers 999 \\`];
+  const offloadNote = offload
+    ? [
+        `# No --n-gpu-layers here: llama.cpp keeps the experts that do not fit in system RAM.`,
+        `# On a recent build, add --moe-cache-fit to cache the busiest experts on the GPU.`
+      ]
+    : [];
+
   return [
     ...forkBuild,
     download,
     `  --local-dir ./models`,
     ``,
+    ...offloadNote,
     `./build/bin/llama-server \\`,
     `  --model ./models/${quant.path} \\`,
     `  --ctx-size 8192 \\`,
-    `  --n-gpu-layers 999 \\`,
+    ...placement,
     `  --port 8080`
   ].join("\n");
 }
 
-export function recommend(spec: HardwareSpec, limit = 6): {
+export function recommend(spec: HardwareSpec, limit = 6, offloadLimit = 5): {
   available: number;
   recommendations: Recommendation[];
+  /** MoE models that need system RAM for their experts, ranked separately. */
+  offloaded: Recommendation[];
   excluded: { model: CatalogModel; reason: string }[];
 } {
   const available = computeAvailableMemory(spec);
@@ -194,31 +252,56 @@ export function recommend(spec: HardwareSpec, limit = 6): {
       continue;
     }
 
-    const quant = pickQuant(model, available);
+    // Offloading only steps in when the model does not fit on the GPU, or
+    // when all that fits is a low-quality build and RAM allows a better one.
+    const gpuQuant = pickQuant(model, available);
+    const offloadQuant =
+      !gpuQuant || gpuQuant.qualityBucket === "low"
+        ? pickOffloadQuant(model, spec, available)
+        : null;
+    const offload =
+      offloadQuant !== null &&
+      (!gpuQuant ||
+        QUALITY_ORDER.indexOf(offloadQuant.qualityBucket) >
+          QUALITY_ORDER.indexOf(gpuQuant.qualityBucket));
+    const quant = offload ? offloadQuant : gpuQuant;
     if (!quant) {
       const smallest = Math.min(...model.quants.map((q) => q.memoryGb));
+      const ramHint =
+        model.isMoE && isDiscreteGpu(spec.platform)
+          ? ` Keeping its experts in system RAM would take about ${Math.ceil(smallest + RAM_OVERHEAD_GB)} GB of RAM, plus enough VRAM for the rest.`
+          : "";
       excluded.push({
         model,
-        reason: `Smallest listed quant (~${smallest} GB before safety margin) exceeds available inference memory (${available.toFixed(1)} GB).`
+        reason: `Smallest listed quant (~${smallest} GB before safety margin) exceeds available inference memory (${available.toFixed(1)} GB).${ramHint}`
       });
       continue;
     }
 
     const fit = quant.memoryGb;
-    const headroom = available - fit;
+    const budget = offload ? spec.systemRamGb - RAM_OVERHEAD_GB : available;
+    // Spare RAM does not make an offloaded model run better, so it earns no
+    // headroom bonus.
+    const headroom = offload ? 0 : available - fit;
     recommendations.push({
       model,
       quant,
       fitMemoryGb: fit,
-      availableMemoryGb: available,
+      availableMemoryGb: budget,
+      offload,
       headroomGb: headroom,
-      speedBucket: predictSpeed(model, spec),
+      speedBucket: predictSpeed(model, spec, offload),
       score: scoreRecommendation(model, quant, headroom, spec.useCase),
-      ollamaCommand: buildOllamaCommand(model),
-      llamaCppCommand: buildLlamaCppCommand(model, quant)
+      ollamaCommand: buildOllamaCommand(model, offload),
+      llamaCppCommand: buildLlamaCppCommand(model, quant, offload)
     });
   }
 
   recommendations.sort((a, b) => b.score - a.score);
-  return { available, recommendations: recommendations.slice(0, limit), excluded };
+  return {
+    available,
+    recommendations: recommendations.filter((r) => !r.offload).slice(0, limit),
+    offloaded: recommendations.filter((r) => r.offload).slice(0, offloadLimit),
+    excluded
+  };
 }

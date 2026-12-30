@@ -161,10 +161,11 @@ export default function PostDecember24GB() {
         Ecosystem Open-Weight License is a modified MIT that is free for
         most uses, but companies above a billion dollars of annual revenue
         and anyone serving the model as an API need a separate agreement.
-        llama.cpp supports it from build b13445, Ollama from 0.40.25. Our
-        picker still sizes models for the GPU alone, so it will not suggest
-        Nano for a 24 GB card; the catalogue note explains the RAM route,
-        and teaching the picker about expert offloading is on our list.
+        llama.cpp supports it from build b13445, Ollama from 0.40.25. If
+        you enter your system RAM next to the VRAM, our{" "}
+        <Link href="/picker">picker</Link> now takes this route into account
+        and lists Nano among the bigger models for a 24 GB card with 64
+        GB of RAM.
       </p>
 
       <h2>Velvet2, the Italian model that still needs a server</h2>
