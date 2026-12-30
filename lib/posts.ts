@@ -9,6 +9,15 @@ export type PostMeta = {
 
 export const posts: PostMeta[] = [
   {
+    slug: "december-2026-models-for-a-24-gb-card",
+    title: "Muse Glimmer, Inkling, Velvet2 and Mistral 5 Nano: what fits a 24 GB card",
+    subtitle:
+      "Muse Glimmer 1.5, Inkling 2 Mini and the Italian Velvet2 all arrived in the last few weeks and all aim at single-GPU machines. Mistral 5 Nano is far bigger than its name, yet runs on one card with enough system RAM. What each one needs, and what runs it today.",
+    date: "2026-12-30",
+    readingTime: "8 min",
+    tags: ["Models", "Hardware", "Analysis"]
+  },
+  {
     slug: "qwen4-35b-weights-that-stay-on-disk",
     title: "Qwen4-35B-A3B leaves a third of its weights on the disk",
     subtitle:

@@ -90,6 +90,30 @@ type Family = {
 
 export const families: Family[] = [
   {
+    id: "muse-glimmer",
+    directory: {
+      slug: "muse-glimmer", name: "Muse Glimmer 1.5", author: "Meta (Meta Superintelligence Labs)", origin: "United States", license: "Apache 2.0",
+      paramSizes: ["30B dense (29.6B, with a built-in vision encoder)"],
+      contextWindow: "1M tokens",
+      bestFor: ["Agentic coding", "Local agents", "24 GB GPUs", "Multimodal workflows"],
+      notes: "December 18, 2026. Same 30B dense architecture as Muse Glimmer 1.0, now with video input and a context of 1,048,576 tokens (up from 131k). Meta reports 74.1 on DeepSWE v1.1 against 63.0 for Qwen4-35B-A3B, and Artificial Analysis puts it at 34 on its Intelligence Index, the highest score for an open model under 40B parameters. The same index also shows a quirk: on its knowledge test it declines 51% of questions, so it hallucinates less than 1.0 but also knows less, which matters if you want factual recall rather than code. Meta publishes BF16, INT4 and NVFP4 checkpoints plus DFlash-2 drafters for speculative decoding; unsloth publishes the GGUF ladder. Text runs on stock llama.cpp; images and video need build b13489 or later and the 1.5 mmproj file. Ollama has it from the 0.40.25 pre-release.",
+      url: "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B", releaseYear: 2026
+    },
+    pickerMeta: { family: "Muse Glimmer 1.5", origin: "Meta · United States", license: { tier: "permissive", label: "Apache 2.0" }, contextWindow: 1_048_576, releaseYear: 2026 }
+  },
+  {
+    id: "inkling-2",
+    directory: {
+      slug: "inkling-2-mini", name: "Inkling 2 Mini", author: "Thinking Machines Lab", origin: "United States", license: "Apache 2.0 (plus an acceptable use policy)",
+      paramSizes: ["26.4B-A3.4B looped MoE (about 5.4B effective active)"],
+      contextWindow: "1M tokens",
+      bestFor: ["Fast local inference", "Apple Silicon", "24 GB GPUs", "Tool calling"],
+      notes: "November 20, 2026. A looped mixture-of-experts: 24 layers of weights, with the middle 12 run three times per token, so each token sees 48 layer passes and about 5.4B effective active parameters out of 26.4B. Routes each token to 8 of 128 experts, reads text and images, and ships as a single checkpoint of about 20 GB in mixed NVFP4 and MXFP8. Stock llama.cpp supports it since November 21 (inkling2_loop); ggml-org publishes the GGUF files. Thinking Machines' own table puts it level with Qwen3.8-27B on SWE-bench Verified (79.2%, vendor harness); on independent agentic-coding leaderboards it sits well below Muse Glimmer 1.5, but it answers much faster. The big sibling, Inkling 2 Small, is a 594B model.",
+      url: "https://huggingface.co/thinkingmachines/Inkling-2-Mini", releaseYear: 2026
+    },
+    pickerMeta: { family: "Inkling 2 Mini", origin: "Thinking Machines Lab · United States", license: { tier: "permissive", label: "Apache 2.0" }, contextWindow: 1_048_576, releaseYear: 2026 }
+  },
+  {
     id: "qwen-4",
     directory: {
       slug: "qwen-4", name: "Qwen4", author: "Alibaba (Qwen team)", origin: "China", license: "Apache 2.0",
@@ -245,6 +269,19 @@ export const families: Family[] = [
     pickerMeta: { family: "Mistral Medium 3.5", origin: "Mistral AI · France", license: { tier: "open-weight", label: "Modified MIT / repository terms" }, contextWindow: 256_000, releaseYear: 2026 }
   },
   {
+    id: "mistral-5",
+    directory: {
+      slug: "mistral-5-nano", name: "Mistral 5 Nano (NemoChonk Nano)", author: "Mistral AI with NVIDIA", origin: "France (EU)",
+      license: "Mistral 5 Ecosystem Open-Weight License (modified MIT; model-as-a-service providers and companies above 1 billion dollars of annual revenue need a separate agreement)",
+      paramSizes: ["95B-A7B MoE (Preview)"],
+      contextWindow: "1M tokens",
+      bestFor: ["64 GB workstations", "Agentic coding", "Long context", "Multimodal workflows"],
+      notes: "December 17, 2026, released as a preview. Pretrained jointly by Mistral and NVIDIA's Nemotron team, it has 95.2B parameters with about 6.7B active per token (512 routed experts, 10 active), reads text and images and has a 1M-token context. Artificial Analysis scores it 36 on its Intelligence Index. Mistral rates the MXFP4 checkpoint (about 63 GB) for a single H100 or H200, and despite the name the whole model does not fit a 24 GB card: the smallest unsloth GGUF is 26.8 GB. Being a mixture-of-experts, it still runs well on one by keeping the experts it is not using in system RAM: with 64 GB of RAM, community tests on an RTX 3090 report about 39 tokens per second with stock llama.cpp and close to 78 with engines that swap experts onto the GPU while generating (Atomic Chat's own figures, 4K prompt, no speculative decoding). Stock llama.cpp supports it from b13445 (pull request 35028, December 17); Ollama from 0.40.25. Its bigger sibling, Mistral 5 Flash, is 422B-A24B.",
+      url: "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview", releaseYear: 2026
+    },
+    pickerMeta: { family: "Mistral 5 Nano", origin: "Mistral AI · France", license: { tier: "open-weight", label: "Mistral 5 Ecosystem Open-Weight License" }, contextWindow: 1_048_576, releaseYear: 2026 }
+  },
+  {
     id: "phi-4",
     directory: {
       slug: "phi-4", name: "Phi-4 family", author: "Microsoft Research", origin: "United States", license: "MIT",
@@ -380,6 +417,18 @@ export const families: Family[] = [
     pickerMeta: { family: "Xing4.0", origin: "China Telecom · China", license: { tier: "permissive", label: "Apache 2.0" }, contextWindow: 262_144, releaseYear: 2026 }
   },
   {
+    id: "velvet-2",
+    directory: {
+      slug: "velvet2-12b", name: "Velvet2-12B-A2.7B", author: "Almawave Labs", origin: "Italy (EU)", license: "Apache 2.0",
+      paramSizes: ["12.6B-A2.7B MoE"],
+      contextWindow: "131k tokens",
+      bestFor: ["Italian and EU languages", "Public-sector AI", "Tool calling", "RAG"],
+      notes: "December 22, 2026. Trained from scratch on about 7 trillion tokens on the Leonardo supercomputer at CINECA, covering all 24 official EU languages. A sparse MoE with 30 layers and 64 experts (8 active per token), multi-token prediction and a switch between fast answers and reasoning; Almawave says it reasons directly in Italian, Spanish, French, German and Portuguese instead of going through English. Its benchmark tables, run by Almawave against other European and international open models, show it ahead on reading comprehension (SQuAD 77.8). Not in the picker yet: the weights are BF16 only (25.3 GB, so they do not fit a 24 GB card unquantized), the architecture (velvet_moe) needs custom code in transformers or the vLLM plugin shipped in the repository, llama.cpp does not support it and no GGUF exists. The Hugging Face repository asks you to accept its terms before downloading (approval is automatic). Once 4-bit builds appear it should need well under 10 GB.",
+      url: "https://huggingface.co/AlmawaveLabs/Velvet2-12B-A2.7B", releaseYear: 2026
+    },
+    pickerMeta: { family: "Velvet2", origin: "Almawave Labs · Italy", license: { tier: "permissive", label: "Apache 2.0" }, contextWindow: 131_072, releaseYear: 2026 }
+  },
+  {
     id: "eurollm",
     directory: {
       slug: "eurollm-22b", name: "EuroLLM-22B", author: "EuroLLM Consortium", origin: "European Union", license: "Apache 2.0",
@@ -431,6 +480,9 @@ export const hardwareProfiles: HardwareProfile[] = [
   { id: "deepseek-v4-flash-0731", familyId: "deepseek-v4-flash", variant: "0731 (304B-A13B MoE)", paramBillions: 304, activeParamBillions: 13, isMoE: true, useCase: { general: 9, code: 10, longContext: 10, math: 9 }, hfPath: "unsloth/DeepSeek-V4-Flash-0731-GGUF", quants: [{ name: "UD-IQ2_XXS", qualityBucket: "medium", memoryGb: 91, path: "UD-IQ2_XXS/DeepSeek-V4-Flash-0731-UD-IQ2_XXS-00001-of-00003.gguf" }, { name: "UD-Q2_K_XL", qualityBucket: "medium", memoryGb: 97, path: "UD-Q2_K_XL/DeepSeek-V4-Flash-0731-UD-Q2_K_XL-00001-of-00003.gguf" }, { name: "UD-Q4_K_XL", qualityBucket: "high", memoryGb: 155, path: "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00001-of-00005.gguf" }, { name: "UD-Q8_K_XL", qualityBucket: "near-fp16", memoryGb: 162, path: "UD-Q8_K_XL/DeepSeek-V4-Flash-0731-UD-Q8_K_XL-00001-of-00005.gguf" }], notes: "Memory figures are the measured sizes of the unsloth GGUF builds on the Hub. A 128 GB machine reaches UD-Q2_K_XL; 96 GB does not fit these files — the 96 GB number quoted around DwarfStar comes from that engine’s own asymmetric recipe, not from a stock GGUF. Because the weights are natively FP8, UD-Q8_K_XL is effectively lossless at only about 7 GB more than UD-Q4_K_XL." },
   { id: "glm-5-3-flash", familyId: "glm-5-3-flash", variant: "321B-A18B MoE", paramBillions: 321, activeParamBillions: 18, isMoE: true, useCase: { general: 9, code: 10, longContext: 10, math: 9 }, hfPath: "unsloth/GLM-5.3-Flash-GGUF", quants: [{ name: "UD-IQ1_M", qualityBucket: "low", memoryGb: 100, path: "UD-IQ1_M/GLM-5.3-Flash-UD-IQ1_M-00001-of-00003.gguf" }, { name: "UD-Q2_K_XL", qualityBucket: "medium", memoryGb: 112, path: "UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00001-of-00004.gguf" }, { name: "UD-Q4_K_XL", qualityBucket: "high", memoryGb: 205, path: "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00001-of-00006.gguf" }], notes: "Needs llama.cpp b11279 or later. Memory figures are the summed shard sizes of the unsloth builds plus a few gigabytes of headroom: 97.6, 108.7 and 199.7 GB on disk. If you downloaded these files before October, check the architecture name: older first shards say glm5next and fail to load; unsloth's Shard_Rewrite folder has the replacement." },
   { id: "mimo-v2-6-flash-rl", familyId: "mimo-v2-6-flash", variant: "Flash-RL (309B-A15B MoE)", paramBillions: 309, activeParamBillions: 15, isMoE: true, useCase: { general: 9, code: 9, longContext: 10, math: 9 }, hfPath: "ggml-org/MiMo-V2.6-Flash-RL-GGUF", quants: [{ name: "Q2_K", qualityBucket: "medium", memoryGb: 128, path: "MiMo-V2.6-Flash-RL-Q2_K-00001-of-00002.gguf" }, { name: "MXFP4", qualityBucket: "high", memoryGb: 170, path: "MiMo-V2.6-Flash-RL-MXFP4-00001-of-00002.gguf" }], notes: "ggml-org's automatic conversion. Q2_K keeps the expert down-projections at MXFP4 and uses no imatrix; MXFP4 keeps all routed experts at their native precision. Vision and audio need the separate mmproj file." },
+  { id: "muse-glimmer-1-5-30b", familyId: "muse-glimmer", variant: "1.5 30B dense", paramBillions: 29.6, isMoE: false, contextWindow: 1_048_576, useCase: { general: 8, code: 10, longContext: 9, math: 9 }, hfPath: "unsloth/Muse-Glimmer-1.5-30B-GGUF", quants: [{ name: "UD-Q2_K_XL", qualityBucket: "low", memoryGb: 14, path: "Muse-Glimmer-1.5-30B-UD-Q2_K_XL.gguf" }, { name: "UD-Q4_K_XL", qualityBucket: "high", memoryGb: 18, path: "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf" }, { name: "UD-Q5_K_XL", qualityBucket: "high", memoryGb: 24, path: "Muse-Glimmer-1.5-30B-UD-Q5_K_XL.gguf" }, { name: "Q8_0", qualityBucket: "near-fp16", memoryGb: 32, path: "Muse-Glimmer-1.5-30B-Q8_0.gguf" }], notes: "Dense, so every parameter is read for every token: keep it all on the GPU. File sizes are 12.4, 15.7, 21.8 and 29.6 GB; memory figures add a modest context. For images or video add the mmproj file (1.7 GB at Q4_K_M) and a llama.cpp build from b13489. The optional DFlash-2 drafter (1.9 GB) speeds up generation on runtimes that support it." },
+  { id: "inkling-2-mini", familyId: "inkling-2", variant: "Mini 26.4B-A3.4B looped MoE", paramBillions: 26.4, activeParamBillions: 3.4, isMoE: true, contextWindow: 1_048_576, useCase: { general: 8, code: 8, longContext: 9, math: 8 }, ollamaTag: "inkling-2-mini", hfPath: "ggml-org/Inkling-2-Mini-GGUF", quants: [{ name: "IQ4_NL", qualityBucket: "high", memoryGb: 19.5, path: "Inkling-2-Mini-IQ4_NL.gguf" }, { name: "Q8_0", qualityBucket: "near-fp16", memoryGb: 30, path: "Inkling-2-Mini-Q8_0.gguf" }], notes: "Needs a llama.cpp build from November 21, 2026 or later (inkling2_loop). Files are 17.6 GB (IQ4_NL) and 27.8 GB (Q8_0); on a 24 GB card the 4-bit build leaves room for about 64K of context. ggml-org also publishes an NVFP4 file of the same size that keeps the original FP4 experts, the better pick on Blackwell GPUs. Each loop pass keeps its own cache, so long contexts cost more memory than the active parameter count suggests." },
+  { id: "mistral-5-nano-95b-a7b", familyId: "mistral-5", variant: "Nano Preview 95B-A7B MoE", paramBillions: 95.2, activeParamBillions: 6.7, isMoE: true, contextWindow: 1_048_576, useCase: { general: 9, code: 9, longContext: 9, math: 9 }, hfPath: "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF", quants: [{ name: "UD-IQ2_XXS", qualityBucket: "low", memoryGb: 29, path: "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf" }, { name: "UD-Q2_K_XL", qualityBucket: "medium", memoryGb: 41, path: "NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf" }, { name: "UD-Q4_K_XL", qualityBucket: "high", memoryGb: 57, path: "UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf" }, { name: "UD-Q8_K_XL", qualityBucket: "near-fp16", memoryGb: 62, path: "UD-Q8_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q8_K_XL-00001-of-00002.gguf" }], notes: "Needs llama.cpp b13445 or later (nemochonk). Files are 26.8, 38.3, 53.4 and 58.0 GB. The original weights are MXFP4, so UD-Q8_K_XL is close to lossless at only about 5 GB more than UD-Q4_K_XL. On a single 24 GB card, add --n-cpu-moe (or use llama.cpp's expert cache) so the experts not in use stay in system RAM: with 64 GB of RAM the 4-bit build runs at roughly 40 tokens per second on an RTX 3090, according to community tests. The memory figures here assume everything on the GPU, which is why the picker does not offer it to a 24 GB card. Vision needs the separate mmproj file (3.4 GB)." },
   { id: "mistral-small-4-119b-a6b", familyId: "mistral-small-4", variant: "119B-A6B MoE", paramBillions: 119, activeParamBillions: 6.5, isMoE: true, useCase: { general: 9, code: 9, longContext: 9, math: 8 }, hfPath: "mistralai/Mistral-Small-4-119B-2603", quants: [{ name: "Q4_K_M", qualityBucket: "high", memoryGb: 68 }, { name: "Q5_K_M", qualityBucket: "high", memoryGb: 80 }, { name: "Q8_0", qualityBucket: "near-fp16", memoryGb: 125 }] },
   { id: "mistral-medium-3-5-128b", familyId: "mistral-medium-3-5", variant: "128B dense", paramBillions: 128, isMoE: false, useCase: { general: 9, code: 9, longContext: 9, math: 8 }, hfPath: "unsloth/Mistral-Medium-3.5-128B-GGUF", quants: [{ name: "Q4_K_M", qualityBucket: "high", memoryGb: 75, path: "Q4_K_M/Mistral-Medium-3.5-128B-Q4_K_M-00001-of-00003.gguf" }, { name: "Q5_K_M", qualityBucket: "high", memoryGb: 88, path: "Q5_K_M/Mistral-Medium-3.5-128B-Q5_K_M-00001-of-00003.gguf" }, { name: "Q8_0", qualityBucket: "near-fp16", memoryGb: 135, path: "Q8_0/Mistral-Medium-3.5-128B-Q8_0-00001-of-00004.gguf" }] }
 ];

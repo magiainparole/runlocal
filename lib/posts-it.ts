@@ -5,6 +5,15 @@ import type { PostMeta } from "./posts";
 // metadata already set in each app/it/blog/<slug>/page.tsx.
 export const postsIt: PostMeta[] = [
   {
+    slug: "december-2026-models-for-a-24-gb-card",
+    title: "Muse Glimmer, Inkling, Velvet2 e Mistral 5 Nano: cosa entra in una scheda da 24 GB",
+    subtitle:
+      "Muse Glimmer 1.5, Inkling 2 Mini e l’italiano Velvet2 sono usciti nelle ultime settimane e puntano tutti alle macchine con una sola GPU. Mistral 5 Nano è molto più grosso di quanto dica il nome, eppure gira su una sola scheda se c’è abbastanza RAM. Cosa chiede ciascuno e con cosa gira oggi.",
+    date: "2026-12-30",
+    readingTime: "8 min",
+    tags: ["Modelli", "Hardware", "Analisi"]
+  },
+  {
     slug: "qwen4-35b-weights-that-stay-on-disk",
     title: "Qwen4-35B-A3B lascia un terzo dei suoi pesi sul disco",
     subtitle:
