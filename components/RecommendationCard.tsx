@@ -57,7 +57,7 @@ export default function RecommendationCard({
         </div>
         <div>
           <dt className="text-[10px] uppercase tracking-wide text-slate-500">
-            Memory fit
+            {rec.offload ? "System RAM" : "Memory fit"}
           </dt>
           <dd>
             {rec.fitMemoryGb.toFixed(1)} GB
@@ -85,6 +85,12 @@ export default function RecommendationCard({
         >
           {speedLabel[rec.speedBucket]}
         </span>
+        {rec.offload && (
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+            The experts it is not using wait in system RAM, so long prompts take longer to process. The speed is
+            an estimate and depends on how fast your RAM is.
+          </p>
+        )}
       </div>
 
       {rec.model.notes && (

@@ -70,8 +70,12 @@ export default function PickerPage() {
           CPU-only setups), then requires the chosen model to fit with a
           fifteen percent safety margin. Anything that does not fit lands
           in the excluded list below the results, with the reason printed
-          out. The ranking that follows weights use-case fit most heavily,
-          then quantization quality, then recency of the release, with a
+          out. On a discrete GPU there is one exception: a
+          mixture-of-experts model that is too big for the card can keep its
+          experts in system RAM, provided the whole file fits there with
+          four gigabytes to spare. Those results get their own list, and
+          their speed estimate is one step lower. The ranking that follows
+          weights use-case fit most heavily, then quantization quality, then recency of the release, with a
           modest bonus for models that leave breathing room rather than
           filling the memory to the brim.
         </p>
